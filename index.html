@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ThreeMineSweeper</title>
+
+    <!-- Favicon -->
+    <link rel="apple-touch-icon" sizes="180x180" href="resources/favicon/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="resources/favicon/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="resources/favicon/favicon-32x32.png">
+    <link rel="shortcut icon" href="resources/favicon/favicon.ico">
+
+    <!-- Theme -->
+    <meta name="theme-color" content="#ffffff">
+
+    <!-- App description -->
+    <meta name="application-name" content="ThreeMineSweeper">
+    <meta name="description" content="3D Minesweeper Game">
+
+    <!-- Init libraries -->
+    <script src="src/init.js"></script>
+    <script src="lib/jquery/jquery-3.4.1.js"></script>
+    <script src="lib/jscookie/js.cookie-2.2.0.js"></script>
+    <script src="lib/easytimer/easytimer.min.js"></script>
+    <script src="lib/earcut/earcut.min.js"></script>
+
+    <!-- Load styles -->
+    <link rel="stylesheet" type="text/css" href="lib/normalize/normalize.min.css" media="screen">
+    <link rel="stylesheet" type="text/css" href="src/stylesheets/game.css" media="screen">
+    <link rel="stylesheet" type="text/css" href="src/stylesheets/root.css" media="screen">
+    <link rel="stylesheet" type="text/css" href="src/stylesheets/viewer.css" media="screen">
+
+    <!-- Load application -->
+    <script src="src/about/about.js"></script>
+    <script src="src/core/globals.js"></script>
+    <script src="src/config.js"></script>
+    <script src="src/core/imports.js"></script>
+    <script src="src/core/errors.js"></script>
+    <script src="src/core/color.js"></script>
+    <script src="src/core/console.js"></script>
+    <script src="src/core/dom.js"></script>
+    <script src="src/core/hash.js"></script>
+    <script src="src/core/logic.js"></script>
+    <script src="src/core/math.js"></script>
+    <script src="src/core/polyfills.js"></script>
+    <script src="src/core/session.js"></script>
+
+    <script src="src/engine/geom/face.js"></script>
+    <script src="src/engine/geom/vertex.js"></script>
+    <script src="src/engine/geom/volume.js"></script>
+
+    <script src="src/engine/generator/generator.js"></script>
+    <script src="src/engine/generator/cube.js"></script>
+
+    <script src="src/engine/tms/events.js"></script>
+    <script src="src/engine/tms/menu.js"></script>
+    <script src="src/engine/tms/minesweeper.js"></script>
+    <script src="src/engine/tms/tms.js"></script>
+    <script src="src/engine/tms/viewer.js"></script>
+
+    <script src="src/ui/globals.js"></script>
+    <script src="src/ui/dialogs.js"></script>
+    <script src="src/ui/themes.js"></script>
+
+    <script src="src/app.js"></script>
+
+    <!-- Help popup handler -->
+    <script>
+    $(function() {
+        $('#game-ui-button-help').on('click', function(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            $('#help-popup').fadeIn(200);
+        });
+        $('#help-popup-close').on('click', function(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            $('#help-popup').fadeOut(200);
+        });
+        $('#help-popup').on('click', function(e) {
+            if (e.target === this) {
+                $(this).fadeOut(200);
+            }
+        });
+    });
+    </script>
+</head>
+
+<body oncontextmenu="return false;">
+<div id="viewer" class="game-container">
+    <div id="viewer-gui"></div>
+    <div id="viewer-fps"></div>
+    <div id="game-ui" class="noselect">
+        <!-- Title Panel - Upper Left -->
+        <div id="title-panel">
+            <div class="title-text">Sabrina Van</div>
+            <div class="title-subtitle">COS 426 Final Project</div>
+        </div>
+        <!-- Game Panel - Upper Right -->
+        <div id="game-panel">
+            <div class="game-panel-header">
+                <span id="game-time-counter">00:00:00</span>
+            </div>
+            <div class="game-panel-stats">
+                <div class="game-panel-stat">
+                    <img src="resources/ui/face.png" alt="Tiles"/>
+                    <span id="game-ui-face-counter">0/0 (0%)</span>
+                </div>
+                <div class="game-panel-stat">
+                    <img src="resources/ui/mine.png" alt="Mines"/>
+                    <span id="game-ui-mine-counter">0</span>
+                </div>
+                <div class="game-panel-stat">
+                    <img src="resources/ui/flag.png" alt="Flags"/>
+                    <span id="game-ui-flag-counter">0</span>
+                </div>
+            </div>
+            <div class="game-panel-buttons">
+                <button id="game-ui-button-help" type="button" class="game-panel-btn game-panel-btn-help">
+                    Controls
+                </button>
+                <button id="game-ui-button-reset" type="button" class="game-panel-btn game-panel-btn-reset">
+                    Reset
+                </button>
+            </div>
+        </div>
+        <!-- Help Popup -->
+        <div id="help-popup" class="help-popup-overlay" style="display: none;">
+            <div class="help-popup-content">
+                <button class="help-popup-close" id="help-popup-close">&times;</button>
+                <h2>Controls</h2>
+                <div class="help-controls-list">
+                    <div class="help-control-item"><strong>W/A/S/D</strong> - Move camera forward/left/back/right</div>
+                    <div class="help-control-item"><strong>Q/E</strong> - Move camera up/down</div>
+                    <div class="help-control-item"><strong>I/J/K/L</strong> - Alternate movement controls</div>
+                    <div class="help-control-item"><strong>Arrow Keys</strong> - Rotate camera angle</div>
+                    <div class="help-control-item"><strong>Shift/Space</strong> - Move up/down</div>
+                    <div class="help-control-item"><strong>R</strong> - Reset camera position</div>
+                    <div class="help-control-item"><strong>Left Click</strong> - Reveal tile</div>
+                    <div class="help-control-item"><strong>Right Click / F</strong> - Place flag / question mark</div>
+                    <div class="help-control-item"><strong>Double Left Click</strong> - Clear adjacent tiles (on numbers)</div>
+                    <div class="help-control-item"><strong>Mouse Drag</strong> - Rotate view</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
